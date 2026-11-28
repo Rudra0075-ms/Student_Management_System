@@ -1,327 +1,156 @@
-# 🎓 Student Management System
+# Student Management System
 
-### 🌐 [Live Demo](https://student-management-system-inky-ten.vercel.app/)
+A server-rendered student records application built with Django. The project focuses on the everyday workflows of a small academic administration workspace: account access, student records, search, sorting and pagination.
 
-A full-stack **Student Management System** built with **Python and Django** for managing student records through a clean web interface.
+## Features
 
-The application provides authentication, CRUD operations, search, sorting, pagination, validation, and a dashboard for managing student information efficiently.
+- Sign up and sign in using Django authentication.
+- Create, view, update and delete student records.
+- Keep regular users' records separate by account.
+- Give staff users an administrative view across records.
+- Search by student name or email.
+- Sort and paginate the student directory.
+- Upload student profile images with basic size and image-type validation.
+- Use CSRF-protected forms and Django password validators.
 
----
+## Technology
 
-## 🚀 Features
+- Python
+- Django
+- Django ORM
+- SQLite (default development database)
+- Django templates, HTML and CSS
+- WhiteNoise for static-file serving
 
-### 🔐 Authentication
-
-* User Signup...
-* User Login
-* User Logout
-* Authentication-protected pages
-* Session-based user management
-
-### 👨‍🎓 Student Management
-
-* Add new students
-* View student records
-* Edit existing student details
-* Delete students
-* Search students
-* Sort student records
-* Paginate large student lists
-
-### 📊 Dashboard
-
-* Student overview
-* Quick access to student records
-* Organized management interface
-* User-friendly navigation
-
-### 🛡️ Validation & Security
-
-* Server-side form validation
-* CSRF protection using Django
-* Authentication checks
-* Secure form handling
-* Django's built-in security features
-
----
-
-## 🛠️ Tech Stack
-
-| Technology | Purpose              |
-| ---------- | -------------------- |
-| 🐍 Python  | Backend programming  |
-| 🌐 Django  | Web framework        |
-| HTML5      | Page structure       |
-| CSS3       | Styling              |
-| SQLite     | Database             |
-| Git        | Version control      |
-| GitHub     | Source code hosting  |
-| Netlify    | Deployment / hosting |
-
----
-
-## 🏗️ Application Architecture
-
-```text
-User
- │
- ▼
-Django Templates
- │
- ▼
-Django Views
- │
- ├── Authentication
- ├── Student CRUD
- ├── Search & Sorting
- ├── Pagination
- └── Dashboard
- │
- ▼
-Django Models
- │
- ▼
-SQLite Database
-```
-
-The project follows Django's **MVT (Model–View–Template)** architecture.
-
----
-
-## 📂 Project Structure
+## Project layout
 
 ```text
 Student_Management_System/
-│
 ├── manage.py
-│
-├── project/
+├── student_project/
 │   ├── settings.py
 │   ├── urls.py
 │   ├── asgi.py
 │   └── wsgi.py
-│
 ├── students/
 │   ├── migrations/
-│   ├── templates/
-│   ├── admin.py
+│   ├── static/students/
+│   ├── templates/students/
 │   ├── forms.py
 │   ├── models.py
+│   ├── tests.py
 │   ├── urls.py
 │   └── views.py
-│
-├── static/
-│   ├── css/
-│   ├── js/
-│   └── images/
-│
-├── templates/
-│
 ├── requirements.txt
-├── db.sqlite3
 └── README.md
 ```
 
-> The exact folder structure may differ depending on the current project implementation.
+## Run locally
 
----
-
-## ⚙️ Installation & Setup
-
-### 1. Clone the repository
+### 1. Clone and enter the repository
 
 ```bash
 git clone https://github.com/Rudra0075-ms/Student_Management_System.git
-```
-
-### 2. Navigate to the project
-
-```bash
 cd Student_Management_System
 ```
 
-### 3. Create a virtual environment
+### 2. Create and activate a virtual environment
 
-```bash
+Windows PowerShell:
+
+```powershell
 python -m venv venv
+.\venv\Scripts\Activate.ps1
 ```
 
-### 4. Activate the virtual environment
-
-**Windows:**
+macOS / Linux:
 
 ```bash
-venv\Scripts\activate
-```
-
-**Linux / macOS:**
-
-```bash
+python3 -m venv venv
 source venv/bin/activate
 ```
 
-### 5. Install dependencies
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 6. Apply migrations
+### 4. Set development environment variables
+
+Windows PowerShell:
+
+```powershell
+$env:DEBUG = "True"
+$env:DJANGO_SECRET_KEY = "local-development-only-change-this"
+```
+
+macOS / Linux:
+
+```bash
+export DEBUG=True
+export DJANGO_SECRET_KEY="local-development-only-change-this"
+```
+
+Use a fresh, randomly generated secret for any deployed environment. Do not commit real secrets to Git.
+
+### 5. Apply migrations and create a staff account
 
 ```bash
 python manage.py migrate
-```
-
-### 7. Create an admin account
-
-```bash
 python manage.py createsuperuser
 ```
 
-### 8. Start the development server
+Run the application:
 
 ```bash
 python manage.py runserver
 ```
 
-Open:
+Open http://127.0.0.1:8000/ in your browser.
 
-```text
-http://127.0.0.1:8000/
+## Account and record access
+
+New accounts are created as regular users. A regular user can view and manage only the student records created under their account. Staff users can access all records and are intended for administrative work.
+
+The ownership migration adds an optional owner field so existing databases can be upgraded without deleting student rows. Records created before ownership was introduced have no owner; they remain visible to staff users and are not displayed to regular accounts. A staff user can assign an owner through Django Admin.
+
+## Deployment configuration
+
+Set these values in the hosting provider's environment-variable settings:
+
+| Variable | Purpose |
+| --- | --- |
+| `DEBUG` | Set to `False` in production. |
+| `DJANGO_SECRET_KEY` | A long, random, private Django secret. |
+| `ALLOWED_HOSTS` | Comma-separated hostnames served by this deployment. Do not use `*`. |
+| `CSRF_TRUSTED_ORIGINS` | Comma-separated full origins, including `https://`. |
+| `SESSION_COOKIE_SECURE` | Set to `True` when served over HTTPS. |
+| `CSRF_COOKIE_SECURE` | Set to `True` when served over HTTPS. |
+| `SECURE_SSL_REDIRECT` | Set to `True` after HTTPS is configured correctly. |
+| `SECURE_HSTS_SECONDS` | Enable HSTS only after confirming HTTPS works for the whole site. |
+
+If the host terminates TLS in front of Django, set `USE_X_FORWARDED_HOST=True` only when the proxy is trusted and correctly sets `X-Forwarded-Proto`.
+
+Before production use, configure a persistent production database and private media storage. The default SQLite database and local `media/` folder are intended for development, not multi-instance deployment. Configure backups and test restoring them.
+
+## Security notes
+
+The application uses Django's authentication, password hashing, password validators, CSRF middleware, session middleware and ORM. Regular-user record access is scoped by ownership, and logout and delete actions require POST requests.
+
+This is a learning project, not a security certification. Before handling real student information, review Django's deployment checklist, add automated tests to CI, configure rate limiting and monitoring, protect uploaded media behind authenticated access, and verify the host's database and backup security.
+
+Uploaded media and generated static assets are excluded from new commits. Do not put student photos, database files, credentials or production secrets in the repository.
+
+## Tests
+
+```bash
+python manage.py test
+python manage.py check --deploy
 ```
 
----
+Run the tests with the same environment variables used by your local development setup. Resolve all deployment-check warnings for the actual hosting environment before releasing.
 
-## 🗄️ Database
+## License
 
-The project currently uses **SQLite** for data storage.
-
-Student information is managed through Django models and Django's ORM, allowing the application to perform:
-
-* Create
-* Read
-* Update
-* Delete
-* Search
-* Sort
-* Filter
-
-operations without writing raw SQL for normal database operations.
-
----
-
-## 🔎 Student Search & Management
-
-The system allows users to quickly find and manage student records.
-
-Example workflow:
-
-```text
-Dashboard
-   ↓
-Student List
-   ↓
-Search / Sort
-   ↓
-View Student
-   ├── Edit
-   └── Delete
-```
-
-Pagination keeps the student list manageable when the number of records increases.
-
----
-
-## 📊 Dashboard
-
-The dashboard acts as the central management page where users can access student information and navigate between the major features of the application.
-
----
-
-## 🔐 Security
-
-The project takes advantage of Django's built-in security mechanisms, including:
-
-* CSRF protection
-* Authentication middleware
-* Password hashing
-* Session management
-* Form validation
-* Django ORM protection against common SQL injection patterns
-
-For production deployment, sensitive configuration such as `SECRET_KEY`, database credentials, and API keys should be stored using **environment variables** rather than committed to GitHub.
-
----
-
-## 🚀 Deployment
-
-The project is deployed online and can be accessed here:
-
-### 🌐 [Open Student Management System](https://student-management-app-2026.netlify.app/)
-
-> **Note:** Django is primarily a server-side framework. A production Django application normally requires a Python-capable backend host such as Render, Railway, PythonAnywhere, AWS, etc. Netlify is primarily designed for static sites/serverless workloads, so Django deployment on Netlify requires an appropriate serverless/backend configuration.
-
----
-
-## 🧪 Future Improvements
-
-The current system can be extended with more production-level functionality:
-
-* 📸 Student profile pictures
-* 📧 Email notifications
-* 📄 Export students to CSV/PDF
-* 📊 Advanced analytics
-* 🔍 Advanced filtering
-* 👥 Role-based access control
-* 👨‍🏫 Teacher management
-* 📚 Course management
-* 🎓 Attendance management
-* 📝 Marks and grade management
-* 🔔 Notification system
-* 🌐 REST API using Django REST Framework
-* 🐘 PostgreSQL for production database
-* 🐳 Docker support
-* 🔄 CI/CD with GitHub Actions
-* ☁️ Production deployment
-
----
-
-## 📌 Learning Outcomes
-
-Through this project, I practiced:
-
-* Django MVT architecture
-* CRUD operations
-* Django models and ORM
-* Forms and validation
-* User authentication
-* URL routing
-* Templates
-* Static files
-* Database migrations
-* Search and sorting
-* Pagination
-* Git & GitHub
-* Web application deployment
-
----
-
-## 👨‍💻 Author
-
-**Madhab**
-
-B.Tech CSE — AI & ML
-
-Interested in **Python, Django, Backend Development, AI/ML, Automation and Real-World Projects.**
-
----
-
-## ⭐ Support
-
-If you found this project useful, consider giving the repository a ⭐ on GitHub.
-
----
-
-### 📜 License
-
-This project is created for **educational and learning purposes**.
+For educational and learning purposes.
