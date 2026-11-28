@@ -1,15 +1,24 @@
 {% extends 'students/base.html' %}
-{% block title %}Edit Student{% endblock %}
+{% block title %}Edit student{% endblock %}
 {% block content %}
-<div class="form-wrapper">
-  <div class="form-box">
-    <h2>Edit Student</h2>
-    <p class="subtitle">Update the details below</p>
-    <form method="POST" enctype="multipart/form-data">
-      {% csrf_token %}
-      {{ form.as_p }}
-      <button type="submit">Update Student</button>
-    </form>
-  </div>
-</div>
+<section class="page-heading">
+  <div><p class="eyebrow">WORKSPACE / DIRECTORY / EDIT</p><h1>Edit student</h1><p class="page-subtitle">Update the selected student's information.</p></div>
+  <a href="{% url 'student_list' %}" class="button button-secondary">Back to students</a>
+</section>
+<section class="form-panel">
+  <div class="form-panel-heading"><h2>Student information</h2><p>Review the details before saving your changes.</p></div>
+  <form method="post" enctype="multipart/form-data" class="record-form">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="field-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required-mark"> *</span>{% endif %}</label>
+        {{ field }}
+        {% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}
+        {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+      </div>
+    {% endfor %}
+    {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="form-actions"><a class="button button-secondary" href="{% url 'student_list' %}">Cancel</a><button class="button button-primary" type="submit">Save changes</button></div>
+  </form>
+</section>
 {% endblock %}
