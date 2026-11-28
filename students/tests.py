@@ -78,3 +78,14 @@ class StaffDirectoryTests(TestCase):
         self.client.force_login(self.user)
         response = self.client.get(reverse("student_list"))
         self.assertNotContains(response, "Unassigned legacy record")
+
+
+class HealthCheckTests(TestCase):
+    def test_health_endpoint_reports_database_readiness(self):
+        response = self.client.get(reverse("health_check"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"status": "ok", "database": "ok"})
+
+    def test_health_endpoint_rejects_non_get_requests(self):
+        response = self.client.post(reverse("health_check"))
+        self.assertEqual(response.status_code, 405)
