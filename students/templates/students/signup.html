@@ -5,7 +5,7 @@
   <section class="auth-intro">
     <p class="eyebrow">CAMPUS RECORDS</p>
     <h1>One workspace for student records.</h1>
-    <p>Create an account to access the student administration workspace.</p>
+    <p>Create an account to access your student administration workspace.</p>
     <div class="auth-note"><span class="auth-note-mark">i</span><span>Use a unique password and keep your sign-in details private.</span></div>
   </section>
   <section class="auth-card">
@@ -14,11 +14,17 @@
     <p class="form-intro">Choose a username and a strong password.</p>
     <form method="post">
       {% csrf_token %}
-      <label for="username">Username</label>
-      <input id="username" type="text" name="username" autocomplete="username" maxlength="150" required autofocus>
-      <label for="password">Password</label>
-      <input id="password" type="password" name="password" autocomplete="new-password" required>
-      {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+      <label for="{{ form.username.id_for_label }}">Username</label>
+      {{ form.username }}
+      {% for error in form.username.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+      <label for="{{ form.password1.id_for_label }}">Password</label>
+      {{ form.password1 }}
+      {% for error in form.password1.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+      {% if form.password1.help_text %}<small class="field-help">{{ form.password1.help_text|safe }}</small>{% endif %}
+      <label for="{{ form.password2.id_for_label }}">Confirm password</label>
+      {{ form.password2 }}
+      {% for error in form.password2.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+      {% for error in form.non_field_errors %}<p class="form-error" role="alert">{{ error }}</p>{% endfor %}
       <button class="button button-primary button-full" type="submit">Create account</button>
     </form>
     <p class="auth-switch">Already registered? <a href="{% url 'login' %}">Sign in</a></p>
