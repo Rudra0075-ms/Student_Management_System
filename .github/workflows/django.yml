@@ -13,7 +13,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     env:
-      DJANGO_SECRET_KEY: "ci-only-not-a-production-secret"
+      DJANGO_SECRET_KEY: "ci-only-not-a-production-secret-0123456789-abcdefghijklmnopqrstuvwxyz"
       DEBUG: "False"
       ALLOWED_HOSTS: "127.0.0.1,localhost,testserver"
       CSRF_TRUSTED_ORIGINS: "https://localhost"
