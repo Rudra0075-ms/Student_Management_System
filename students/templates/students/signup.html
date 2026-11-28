@@ -1,20 +1,27 @@
 {% extends 'students/base.html' %}
-{% block title %}Signup{% endblock %}
+{% block title %}Create account{% endblock %}
 {% block content %}
-<div class="login-wrapper">
-  <div class="login-box">
-    <h2>📝 Create Account</h2>
-    <p class="subtitle">Join the Student Portal</p>
-    <form method="POST">
+<div class="auth-layout">
+  <section class="auth-intro">
+    <p class="eyebrow">CAMPUS RECORDS</p>
+    <h1>One workspace for student records.</h1>
+    <p>Create an account to access the student administration workspace.</p>
+    <div class="auth-note"><span class="auth-note-mark">i</span><span>Use a unique password and keep your sign-in details private.</span></div>
+  </section>
+  <section class="auth-card">
+    <p class="eyebrow">NEW ACCOUNT</p>
+    <h2>Create account</h2>
+    <p class="form-intro">Choose a username and a strong password.</p>
+    <form method="post">
       {% csrf_token %}
-      <label>Username</label>
-      <input type="text" name="username" required>
-      <label>Password</label>
-      <input type="password" name="password" required>
-      {% if error %}<p class="error">{{ error }}</p>{% endif %}
-      <button type="submit">Sign Up</button>
+      <label for="username">Username</label>
+      <input id="username" type="text" name="username" autocomplete="username" maxlength="150" required autofocus>
+      <label for="password">Password</label>
+      <input id="password" type="password" name="password" autocomplete="new-password" required>
+      {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+      <button class="button button-primary button-full" type="submit">Create account</button>
     </form>
-    <p class="footer-link">Already have an account? <a href="{% url 'login' %}">Login</a></p>
-  </div>
+    <p class="auth-switch">Already registered? <a href="{% url 'login' %}">Sign in</a></p>
+  </section>
 </div>
 {% endblock %}
