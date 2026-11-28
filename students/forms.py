@@ -29,7 +29,8 @@ class StudentForm(forms.ModelForm):
 
     def clean_photo(self):
         photo = self.cleaned_data.get("photo")
-        if not photo:
+        if not photo or not hasattr(photo, "content_type"):
+            # An existing FieldFile has no upload content_type; keep it when editing other fields.
             return photo
         if photo.size > 5 * 1024 * 1024:
             raise forms.ValidationError("Photo must be 5 MB or smaller.")
