@@ -1,116 +1,123 @@
 # Campus Desk — Student Management System
 
-A server-rendered Django application for managing student records, with account-scoped access, staff administration, validated image uploads, and a responsive interface.
-
-## Stack
-
-- Python 3.12+
-- Django 6.1.3
-- PostgreSQL in production; SQLite for local development
-- Gunicorn and WhiteNoise
-- Django Templates, HTML, CSS
+A server-rendered student records application built with Django. It focuses on straightforward CRUD workflows, account authentication, accessible templates, and environment-based deployment configuration.
 
 ## Features
 
-- Signup, login, logout, password validation, and Django password hashing
-- Student records isolated by creator; staff can administer the complete directory
-- Search, sorting, pagination, and student CRUD
-- Validated JPG, PNG, and WebP uploads (maximum 5 MB)
-- POST-only delete/logout operations and CSRF-protected forms
-- Database-backed readiness endpoint at `/health/`
-- Production HTTPS, secure cookies, HSTS, and environment-based secrets
-- GitHub Actions production configuration checks and automated tests
+- Account registration with Django's built-in password validation and password hashing.
+- Student records scoped to the account that created them.
+- Staff users can administer the full directory, including records created before account ownership was introduced.
+- Search, sorting, and pagination.
+- Add, edit, and delete student records.
+- JPG, PNG, and WebP profile images with size and image-decoding validation.
+- Responsive dashboard, directory, forms, and authentication pages.
+- CSRF-protected forms and POST-only logout/deletion actions.
+- Production-oriented security settings and WhiteNoise static-file serving.
 
-## Run locally (Windows PowerShell)
+## Stack
 
-```powershell
+| Layer | Technology |
+| --- | --- |
+| Backend | Python, Django |
+| UI | Django Templates, HTML, CSS |
+| Database | SQLite by default |
+| Static files | WhiteNoise |
+| Application server | Gunicorn |
+
+## Local setup
+
+Use Python 3.12+ and a virtual environment.
+
+```bash
 git clone https://github.com/Rudra0075-ms/Student_Management_System.git
 cd Student_Management_System
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-Copy-Item .env.example .env
+python -m venv .venv
 ```
 
-Set local environment variables in the current PowerShell session:
+Windows PowerShell: `.venv\\Scripts\\Activate.ps1`
+
+macOS/Linux: `source .venv/bin/activate`
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+PowerShell development environment:
 
 ```powershell
-$env:DJANGO_SECRET_KEY = "local-development-only-change-this-secret"
 $env:DEBUG = "True"
+$env:DJANGO_SECRET_KEY = "local-development-only-change-this-secret"
 $env:ALLOWED_HOSTS = "127.0.0.1,localhost"
 ```
 
-Run migrations and start Django:
+Run migrations, create the first staff account, and start Django:
 
-```powershell
+```bash
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000. Readiness: http://127.0.0.1:8000/health/.
+Open http://127.0.0.1:8000/. A staff user can manage the full directory. Accounts created through the signup page can manage only the student records they create.
 
-## Production deployment (Render)
+## Production environment
 
-This repository contains a Django backend. **GitHub Pages cannot run Django, authentication, or database-backed views.** Deploy this app as a Render Web Service (or another Python-capable host).
+Configure these values in your hosting provider. Never commit real secrets or a production `.env` file.
 
-### 1. Create persistent infrastructure
-
-1. Create a managed PostgreSQL database in Render.
-2. Create a Python Web Service connected to this repository and the `main` branch.
-3. Build command: `bash build.sh`.
-4. Start command: `gunicorn student_project.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60`.
-5. Health check path: `/health/`.
-6. If using local profile-photo uploads, attach a persistent disk mounted at `/var/data` and set `MEDIA_ROOT=/var/data/media`. Private object storage is the better long-term option.
-
-### 2. Configure environment variables
-
-Set these in the Web Service dashboard. Never put production secrets in Git.
-
-| Variable | Value |
+| Variable | Purpose |
 | --- | --- |
-| `DJANGO_SECRET_KEY` | Generate a unique secret in the hosting dashboard |
-| `DEBUG` | `False` |
-| `ALLOWED_HOSTS` | Render hostname, without `https://` |
-| `CSRF_TRUSTED_ORIGINS` | Full HTTPS origin, e.g. `https://your-app.onrender.com` |
-| `DATABASE_URL` | Internal connection URL from managed PostgreSQL |
-| `SECURE_SSL_REDIRECT` | `True` |
-| `SECURE_HSTS_SECONDS` | `31536000` |
-| `MEDIA_ROOT` | `/var/data/media` when using a persistent disk |
+| `DJANGO_SECRET_KEY` | Long, random Django secret key |
+| `DEBUG` | Must be `False` |
+| `ALLOWED_HOSTS` | Comma-separated hostnames (no scheme) |
+| `CSRF_TRUSTED_ORIGINS` | Comma-separated origins including `https://` |
+| `SECURE_SSL_REDIRECT` | Keep `True` when HTTPS is configured |
+| `SECURE_HSTS_SECONDS` | HSTS duration; enable after HTTPS is working |
 
-### 3. Apply migrations and create the admin
-
-Configure the host's pre-deploy/release command as `python manage.py migrate`, or run it once from the service shell after connecting the database. Then create the staff account:
+Typical deployment commands:
 
 ```bash
-python manage.py createsuperuser
-python manage.py check --deploy
-```
-
-Do not run migrations concurrently from every Gunicorn worker.
-
-### Persistence, backups, and cost
-
-- The app now refuses to start in production without `DATABASE_URL`; use managed PostgreSQL, not SQLite on an ephemeral filesystem.
-- Uploaded photos need a persistent disk or private object storage. Normal ephemeral filesystems lose uploads on redeploy/restart.
-- Render free web services can spin down, and free Postgres databases expire. For real production use, select durable database and always-on service plans; review current billing before provisioning.
-- Configure automated database backups and test restoring one before storing real student data.
-- A persistent disk is single-instance storage and affects deployment availability; object storage is preferable if you later scale horizontally.
-
-## Security and operations
-
-- Never commit `.env`, production secrets, database URLs, or uploaded media.
-- Keep `DEBUG=False`, HTTPS enabled, and allowed hosts explicit in production.
-- Run `python manage.py check --deploy` against production settings before release.
-- Restrict hosting-dashboard and admin access; maintain database and media backups.
-- Review institutional privacy requirements before storing real student information.
-
-## Useful commands
-
-```bash
-python manage.py check
-python manage.py check --deploy
-python manage.py test
-python manage.py collectstatic --noinput
 python manage.py migrate
+python manage.py collectstatic --noinput
+gunicorn student_project.wsgi:application
 ```
+
+Use persistent storage for SQLite and uploaded media, or move to a managed database and object storage. Do not rely on an ephemeral host filesystem for student records or photos.
+
+## Existing records
+
+The ownership migration adds a nullable `created_by` field so existing rows are preserved. Records that existed before the migration have no owner and remain visible to staff accounts only. A staff user can review and assign these legacy records through Django admin.
+
+## Security notes
+
+- Django CSRF middleware and form tokens protect state-changing forms.
+- Django authentication hashes passwords and validates new passwords.
+- Regular accounts can view, edit, and delete only their own records. Staff can administer all records.
+- Delete and logout endpoints accept POST only.
+- Uploaded images are size-limited and decoded with Pillow to check their actual format. For public uploads, consider malware scanning and serving media from a separate origin.
+- Production settings require a configured secret key, explicit allowed hosts, secure cookies, HTTPS redirect, and HSTS.
+- Set a durable production database and private media storage before storing real institutional data.
+
+## Structure
+
+```text
+student_project/
+  settings.py
+  urls.py
+  wsgi.py
+students/
+  migrations/
+  forms.py
+  models.py
+  views.py
+  urls.py
+  templates/students/
+  static/students/
+manage.py
+requirements.txt
+```
+
+## License
+
+Educational project. Review your institution's deployment and privacy requirements before storing real student information.
