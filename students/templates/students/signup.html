@@ -1,20 +1,11 @@
 {% extends 'students/base.html' %}
-{% block title %}Signup{% endblock %}
+{% block title %}Create account{% endblock %}
 {% block content %}
-<div class="login-wrapper">
-  <div class="login-box">
-    <h2>📝 Create Account</h2>
-    <p class="subtitle">Join the Student Portal</p>
-    <form method="POST">
-      {% csrf_token %}
-      <label>Username</label>
-      <input type="text" name="username" required>
-      <label>Password</label>
-      <input type="password" name="password" required>
-      {% if error %}<p class="error">{{ error }}</p>{% endif %}
-      <button type="submit">Sign Up</button>
-    </form>
-    <p class="footer-link">Already have an account? <a href="{% url 'login' %}">Login</a></p>
-  </div>
-</div>
+<section class="auth-layout"><div class="auth-aside"><p class="eyebrow">CAMPUS DESK / GET STARTED</p><h1>A clearer way to manage <span>student records.</span></h1><p>Create an account to access the student directory and manage records in one workspace.</p><div class="auth-assurance"><span class="status-dot"></span> Passwords are securely hashed by Django</div></div>
+<div class="auth-card"><span class="auth-icon">C</span><p class="eyebrow">NEW ACCOUNT</p><h2>Create your account</h2><p class="auth-help">Choose a username and a strong password.</p>
+<form method="post" class="auth-form" novalidate>{% csrf_token %}{% if form.non_field_errors %}<div class="form-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+<label for="{{ form.username.id_for_label }}">Username</label>{{ form.username }}{% for error in form.username.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+<label for="{{ form.password1.id_for_label }}">Password</label>{{ form.password1 }}{% for error in form.password1.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+<label for="{{ form.password2.id_for_label }}">Confirm password</label>{{ form.password2 }}{% for error in form.password2.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+<button class="button button-primary button-full" type="submit">Create account</button></form><p class="auth-switch">Already registered? <a href="{% url 'login' %}">Sign in</a></p></div></section>
 {% endblock %}

@@ -1,15 +1,7 @@
 {% extends 'students/base.html' %}
-{% block title %}Add Student{% endblock %}
+{% block title %}Add student{% endblock %}
 {% block content %}
-<div class="form-wrapper">
-  <div class="form-box">
-    <h2>Add Student</h2>
-    <p class="subtitle">Fill in the details below</p>
-    <form method="POST" enctype="multipart/form-data">
-      {% csrf_token %}
-      {{ form.as_p }}
-      <button type="submit">Save Student</button>
-    </form>
-  </div>
-</div>
+<section class="form-page"><a class="back-link" href="{% url 'student_list' %}">← Back to directory</a><div class="form-card"><p class="eyebrow">STUDENT DIRECTORY / NEW RECORD</p><h1>Add a student</h1><p class="page-description">Enter the student details below. Fields marked required must be completed.</p>
+<form method="post" enctype="multipart/form-data" class="record-form">{% csrf_token %}{% for field in form %}<div class="field-group"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>{{ field }}{% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>{% endfor %}{% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors }}</div>{% endif %}
+<div class="form-actions"><a href="{% url 'student_list' %}" class="button button-subtle">Cancel</a><button type="submit" class="button button-primary">Save student</button></div></form></div></section>
 {% endblock %}
