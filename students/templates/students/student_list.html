@@ -1,61 +1,81 @@
 {% extends 'students/base.html' %}
 {% block title %}Students{% endblock %}
 {% block content %}
-<div class="container">
-
-  <div class="page-header">
-    <h2>All Students</h2>
-    <p class="subtitle">Manage your student records</p>
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">WORKSPACE / DIRECTORY</p>
+    <h1>Students</h1>
+    <p class="page-subtitle">Search and maintain student records.</p>
   </div>
+  <a href="{% url 'add_student' %}" class="button button-primary">Add student</a>
+</section>
 
-  <div class="search-bar">
-    <form method="GET">
-      <input type="text" name="q" placeholder="Search by name or email" value="{{ query|default:'' }}">
+<section class="content-panel">
+  <form class="toolbar" method="get">
+    <label class="search-field">
+      <span class="sr-only">Search by name or email</span>
+      <input type="search" name="q" placeholder="Search name or email" value="{{ query|default:'' }}">
+    </label>
+    <label class="sort-field">
+      <span class="sr-only">Sort students</span>
       <select name="sort">
-        <option value="id" {% if sort == 'id' %}selected{% endif %}>Sort: ID</option>
-        <option value="name" {% if sort == 'name' %}selected{% endif %}>Sort: Name</option>
-        <option value="age" {% if sort == 'age' %}selected{% endif %}>Sort: Age</option>
+        <option value="id" {% if sort == 'id' %}selected{% endif %}>Recently added</option>
+        <option value="name" {% if sort == 'name' %}selected{% endif %}>Name</option>
+        <option value="age" {% if sort == 'age' %}selected{% endif %}>Age</option>
       </select>
-      <button type="submit">Filter</button>
-    </form>
-    <a href="{% url 'add_student' %}" class="add-btn btn-primary">+ Add Student</a>
+    </label>
+    <button class="button button-secondary" type="submit">Apply</button>
+    {% if query %}<a class="clear-link" href="{% url 'student_list' %}">Clear</a>{% endif %}
+  </form>
+
+  <div class="table-meta">
+    <span>Student directory</span>
+    <span>{{ students.paginator.count }} record{{ students.paginator.count|pluralize }}</span>
+  </div>
+  <div class="table-wrap">
+    <table class="records-table">
+      <thead>
+        <tr><th>STUDENT</th><th>EMAIL</th><th>AGE</th><th class="align-right">ACTIONS</th></tr>
+      </thead>
+      <tbody>
+        {% for student in students %}
+        <tr>
+          <td>
+            <div class="student-cell">
+              <span class="avatar">
+                {% if student.photo %}<img src="{{ student.photo.url }}" alt="">
+                {% else %}{{ student.name|first|upper }}{% endif %}
+              </span>
+              <span><strong>{{ student.name }}</strong><small>Student record #{{ student.id }}</small></span>
+            </div>
+          </td>
+          <td class="email-cell">{{ student.email }}</td>
+          <td>{{ student.age }}</td>
+          <td class="align-right">
+            <div class="row-actions">
+              <a class="table-action" href="{% url 'edit_student' student.id %}">Edit</a>
+              <form method="post" action="{% url 'delete_student' student.id %}" class="inline-form" onsubmit="return confirm('Delete this student record? This action cannot be undone.');">
+                {% csrf_token %}
+                <button class="table-action table-action-danger" type="submit">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4"><div class="empty-state"><strong>No student records found</strong><span>Try changing your search, or add a new student record.</span><a href="{% url 'add_student' %}" class="button button-secondary">Add student</a></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
   </div>
 
-  <div class="student-grid">
-    {% for student in students %}
-    <div class="student-card">
-      <div class="avatar">
-        {% if student.photo %}
-          <img src="{{ student.photo.url }}" alt="{{ student.name }}">
-        {% else %}
-          <span>{{ student.name|first }}</span>
-        {% endif %}
-      </div>
-      <h3>{{ student.name }}</h3>
-      <p class="info">📧 {{ student.email }}</p>
-      <p class="info">🎂 Age: {{ student.age }}</p>
-      <div class="card-actions">
-        <a href="{% url 'edit_student' student.id %}" class="edit-btn">Edit</a>
-        <form method="POST" action="{% url 'delete_student' student.id %}" style="display:inline;">
-          {% csrf_token %}
-          <button type="submit" class="delete-btn" onclick="return confirm('Delete this student?');">Delete</button>
-        </form>
-      </div>
-    </div>
-    {% empty %}
-    <div class="empty-state">No students found.</div>
-    {% endfor %}
-  </div>
-
+  {% if students.paginator.num_pages > 1 %}
   <div class="pagination">
-    {% if students.has_previous %}
-      <a href="?page={{ students.previous_page_number }}&q={{ query|default:'' }}&sort={{ sort }}">← Prev</a>
-    {% endif %}
     <span>Page {{ students.number }} of {{ students.paginator.num_pages }}</span>
-    {% if students.has_next %}
-      <a href="?page={{ students.next_page_number }}&q={{ query|default:'' }}&sort={{ sort }}">Next →</a>
-    {% endif %}
+    <div class="pagination-actions">
+      {% if students.has_previous %}<a href="?page={{ students.previous_page_number }}&q={{ query|urlencode }}&sort={{ sort }}">Previous</a>{% endif %}
+      {% if students.has_next %}<a href="?page={{ students.next_page_number }}&q={{ query|urlencode }}&sort={{ sort }}">Next</a>{% endif %}
+    </div>
   </div>
-
-</div>
+  {% endif %}
+</section>
 {% endblock %}
