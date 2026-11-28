@@ -1,25 +1,8 @@
 {% extends 'students/base.html' %}
-{% block title %}Dashboard{% endblock %}
+{% block title %}Overview{% endblock %}
 {% block content %}
-<div class="container">
-
-  <div class="dashboard-hero">
-    <h2>Welcome back 👋</h2>
-    <p class="subtitle">Here's an overview of your Student Management System</p>
-  </div>
-
-  <div class="stats-grid">
-    <div class="student-card">
-      <div class="card-icon">🎓</div>
-      <h3>Total Students</h3>
-      <h1>{{ total_students }}</h1>
-    </div>
-  </div>
-
-  <div class="action-row">
-    <a href="{% url 'student_list' %}" class="add-btn btn-secondary">View Students</a>
-    <a href="{% url 'add_student' %}" class="add-btn btn-primary">+ Add Student</a>
-  </div>
-
-</div>
+<section class="dashboard-welcome"><div><p class="eyebrow">WORKSPACE / OVERVIEW</p><h1>Good to see you, {{ user.username }}.</h1><p class="page-description">Here’s what’s happening with your student records today.</p></div><a href="{% url 'add_student' %}" class="button button-primary">＋ Add student</a></section>
+<section class="overview-grid"><article class="metric-card"><div class="metric-top"><span class="metric-icon">▤</span><span class="metric-caption">DIRECTORY</span></div><p class="metric-label">Total students</p><p class="metric-value">{{ total_students }}</p><a href="{% url 'student_list' %}" class="metric-link">View student directory <span>→</span></a></article>
+<article class="welcome-card"><p class="eyebrow">QUICK ACTION</p><h2>Keep records up to date.</h2><p>Add a student or review existing information from the directory.</p><a href="{% url 'student_list' %}" class="text-link">Open directory →</a></article></section>
+<section class="dashboard-footnote"><span class="status-dot"></span><p>You’re signed in as <strong>{{ user.username }}</strong>. Remember to sign out when using a shared device.</p></section>
 {% endblock %}

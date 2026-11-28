@@ -1,43 +1,28 @@
 {% load static %}
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-
-    <title>{% block title %}Student Management{% endblock %}</title>
-
-    <link rel="stylesheet" href="{% static 'students/style.css' %}">
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2d">
+  <meta name="description" content="Student records administration portal">
+  <title>{% block title %}Student Management{% endblock %} · Campus Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'students/style.css' %}">
 </head>
-
 <body>
-
-    <h1>🎓 Student Management System</h1>
-
-    <nav>
-
-        <a href="{% url 'home' %}">Home</a> |
-        <a href="{% url 'student_list' %}">Students</a> |
-        <a href="{% url 'add_student' %}">Add Student</a> |
-
-        {% if user.is_authenticated %}
-            <a href="{% url 'logout' %}">Logout</a>
-        {% else %}
-            <a href="{% url 'login' %}">Login</a>
-        {% endif %}
-
-    </nav>
-
-    <hr>
-
-    {% if messages %}
-
-        {% for message in messages %}
-            <p class="message">{{ message }}</p>
-        {% endfor %}
-
-    {% endif %}
-
-    {% block content %}{% endblock %}
-
-</body>
-</html>
+<header class="site-header"><div class="header-inner">
+  <a class="brand" href="{% url 'home' %}" aria-label="Campus Desk home"><span class="brand-mark">C</span><span><strong>Campus Desk</strong><small>STUDENT RECORDS</small></span></a>
+  {% if user.is_authenticated %}
+  <nav class="main-nav" aria-label="Main navigation"><a href="{% url 'home' %}">Overview</a><a href="{% url 'student_list' %}">Students</a><a href="{% url 'add_student' %}" class="nav-cta">Add record <span aria-hidden="true">＋</span></a></nav>
+  <div class="account-area"><span class="account-avatar">{{ user.username|first|upper }}</span><span class="account-name">{{ user.username }}</span><form method="post" action="{% url 'logout' %}" class="logout-form">{% csrf_token %}<button type="submit" class="logout-button">Sign out</button></form></div>
+  {% else %}<nav class="main-nav" aria-label="Account navigation"><a href="{% url 'login' %}">Sign in</a><a href="{% url 'signup' %}" class="nav-cta">Create account</a></nav>{% endif %}
+</div></header>
+<main class="main-content">
+{% if messages %}<div class="message-stack" aria-live="polite">{% for message in messages %}<div class="message message-{{ message.tags|default:'info' }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+{% block content %}{% endblock %}
+</main>
+<footer class="site-footer"><span>Campus Desk <span class="footer-dot">·</span> Student records workspace</span><span class="secure-note"><span class="status-dot"></span> Protected session</span></footer>
+</body></html>

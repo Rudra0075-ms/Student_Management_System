@@ -1,170 +1,104 @@
-from django.core.paginator import Paginator
-from django.shortcuts import render, redirect
 from django.contrib import messages
-from django.db.models import Q
-
-from .models import Student
-from .forms import StudentForm
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.models import User
+from django.contrib.auth.forms import UserCreationForm
+from django.core.paginator import Paginator
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+
+from .forms import StudentForm
+from .models import Student
+
+
+def visible_students_for(user):
+    """Staff can administer all records; regular accounts only see their own."""
+    if user.is_staff:
+        return Student.objects.all()
+    return Student.objects.filter(created_by=user)
+
 
 @login_required
 def home(request):
+    total_students = visible_students_for(request.user).count()
+    return render(request, "students/home.html", {"total_students": total_students})
 
-    total_students = Student.objects.count()
-
-    return render(
-        request,
-        'students/home.html',
-        {'total_students': total_students}
-    )
 
 @login_required
 def student_list(request):
+    query = request.GET.get("q", "").strip()
+    sort = request.GET.get("sort", "id")
+    sort_field = {"id": "id", "name": "name", "age": "age"}.get(sort, "id")
 
-    query = request.GET.get('q')
-    sort = request.GET.get('sort', 'id')
-
+    students = visible_students_for(request.user)
     if query:
-        students = Student.objects.filter(
-            Q(name__icontains=query) |
-            Q(email__icontains=query)
-        )
-    else:
-        students = Student.objects.all()
+        students = students.filter(Q(name__icontains=query) | Q(email__icontains=query))
 
-    if sort == 'name':
-        students = students.order_by('name')
+    page_obj = Paginator(students.order_by(sort_field), 9).get_page(request.GET.get("page"))
+    return render(request, "students/student_list.html", {"students": page_obj, "query": query, "sort": sort_field})
 
-    elif sort == 'age':
-        students = students.order_by('age')
-
-    else:
-        students = students.order_by('id')
-
-    paginator = Paginator(students, 5)
-
-    page_number = request.GET.get('page')
-
-    students = paginator.get_page(page_number)
-
-    return render(
-        request,
-        'students/student_list.html',
-        {
-            'students': students,
-            'query': query,
-            'sort': sort
-        }
-    )
 
 @login_required
 def add_student(request):
+    form = StudentForm(request.POST or None, request.FILES or None)
+    if request.method == "POST" and form.is_valid():
+        student = form.save(commit=False)
+        student.created_by = request.user
+        student.save()
+        messages.success(request, "Student record added.")
+        return redirect("student_list")
+    return render(request, "students/add_student.html", {"form": form})
 
-    if request.method == 'POST':
-        form = StudentForm(request.POST, request.FILES)  # Include request.FILES to handle file uploads
-
-        if form.is_valid():
-            form.save()
-            messages.success(request, 'Student added successfully!')
-            return redirect('student_list')
-
-    else:
-        form = StudentForm()
-
-    return render(
-        request,
-        'students/add_student.html',
-        {'form': form}
-    )
 
 @login_required
 def edit_student(request, id):
-
-    student = Student.objects.get(id=id)
-
-    if request.method == 'POST':
-
-        form = StudentForm(request.POST, request.FILES, instance=student)
-
-        if form.is_valid():
-            form.save()
-            messages.success(request, 'Student updated successfully!')
-            return redirect('student_list')
-
-    else:
-        form = StudentForm(instance=student)
-
-    return render(
-        request,
-        'students/edit_student.html',
-        {'form': form}
-    )
+    student = get_object_or_404(visible_students_for(request.user), pk=id)
+    form = StudentForm(request.POST or None, request.FILES or None, instance=student)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Student record updated.")
+        return redirect("student_list")
+    return render(request, "students/edit_student.html", {"form": form, "student": student})
 
 
 @login_required
+@require_POST
 def delete_student(request, id):
-
-    student = Student.objects.get(id=id)
-
-    if request.method == 'POST':
-        student.delete()
-        messages.success(request, 'Student deleted successfully!')
-        return redirect('student_list')
-
-    return redirect('student_list')
+    student = get_object_or_404(visible_students_for(request.user), pk=id)
+    student.delete()
+    messages.success(request, "Student record deleted.")
+    return redirect("student_list")
 
 
 def login_view(request):
-
-    if request.method == 'POST':
-
-        username = request.POST.get('username')
-        password = request.POST.get('password')
-
+    if request.user.is_authenticated:
+        return redirect("home")
+    if request.method == "POST":
         user = authenticate(
             request,
-            username=username,
-            password=password
+            username=request.POST.get("username", "").strip(),
+            password=request.POST.get("password", ""),
         )
-
         if user is not None:
             login(request, user)
-            return redirect('home')
+            return redirect("home")
+        return render(request, "students/login.html", {"error": "Invalid username or password."})
+    return render(request, "students/login.html")
 
-        return render(
-            request,
-            'students/login.html',
-            {'error': 'Invalid username or password.'}
-        )
-
-    return render(request, 'students/login.html')    
 
 def signup_view(request):
-
-    if request.method == 'POST':
-
-        username = request.POST.get('username')
-        password = request.POST.get('password')
-
-        if User.objects.filter(username=username).exists():
-            return render(
-                request,
-                'students/signup.html',
-                {'error': 'Username already exists.'}
-            )
-
-        User.objects.create_user(
-            username=username,
-            password=password
-        )
-
-        return redirect('login')
-
-    return render(request, 'students/signup.html')
+    if request.user.is_authenticated:
+        return redirect("home")
+    form = UserCreationForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Account created. You can now sign in.")
+        return redirect("login")
+    return render(request, "students/signup.html", {"form": form})
 
 
+@require_POST
+@login_required
 def logout_view(request):
     logout(request)
-    return redirect('login')    
+    return redirect("login")
