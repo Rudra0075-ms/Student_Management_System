@@ -1,4 +1,4 @@
-# Campus Desk — Student Management System
+# Student Management System
 
 A server-rendered student records application built with Django. It focuses on straightforward CRUD workflows, account authentication, accessible templates, and environment-based deployment configuration.
 
