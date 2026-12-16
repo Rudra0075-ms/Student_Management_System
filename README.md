@@ -117,7 +117,3 @@ students/
 manage.py
 requirements.txt
 ```
-
-## License
-
-Educational project. Review your institution's deployment and privacy requirements before storing real student information.
